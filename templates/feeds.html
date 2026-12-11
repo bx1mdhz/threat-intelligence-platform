@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Feeds — Threat Intelligence Platform{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>Threat feeds (DEMO)</h2>
+  <p>These are <strong>built-in demo feeds</strong> — invented data, not real
+  threat intelligence. Importing a feed copies its entries into the IOC
+  library. Entries that are already stored are skipped (de-duplication).</p>
+  <table>
+    <tr><th>Feed</th><th>Entries</th><th>Description</th><th>Status</th><th></th></tr>
+    {% for f in feeds %}
+    <tr>
+      <td><strong>{{ f.name }}</strong></td>
+      <td>{{ f.entries }}</td>
+      <td>{{ f.description }}</td>
+      <td>{% if f.name in imported %}imported{% else %}not imported{% endif %}</td>
+      <td>
+        <form method="post" action="{{ url_for('import_feed_route') }}">
+          <input type="hidden" name="name" value="{{ f.name }}">
+          <button type="submit">Import</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+
+{% endblock %}

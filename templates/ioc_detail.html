@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}IOC #{{ ioc.id }} — Threat Intelligence Platform{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>IOC #{{ ioc.id }} — {{ ioc.value }}</h2>
+  <table>
+    <tr><th>Type</th><td>{{ ioc.type }}</td></tr>
+    <tr><th>Severity</th><td>{{ ioc.severity }}</td></tr>
+    <tr><th>Status</th><td>{{ ioc.status }}</td></tr>
+    <tr><th>Source</th><td>{{ ioc.source or "-" }}</td></tr>
+    <tr><th>First seen</th><td>{{ ioc.first_seen }}</td></tr>
+    <tr><th>Last seen</th><td>{{ ioc.last_seen }}</td></tr>
+    <tr><th>Tags</th><td>{{ ioc.tags or "-" }}</td></tr>
+    <tr><th>Description</th><td>{{ ioc.description or "-" }}</td></tr>
+  </table>
+  <form method="post" action="{{ url_for('set_ioc_status', ioc_id=ioc.id) }}" class="row">
+    <select name="status">
+      {% for s in ["active", "expired", "false-positive"] %}
+      <option value="{{ s }}" {% if ioc.status == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Change status</button>
+  </form>
+  <form method="post" action="{{ url_for('delete_ioc_route', ioc_id=ioc.id) }}" onsubmit="return confirm('Delete this IOC?');">
+    <button type="submit">Delete IOC</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Campaigns</h2>
+  {% if ioc_campaigns %}
+  <ul>
+    {% for c in ioc_campaigns %}
+    <li><a href="{{ url_for('campaign_detail', campaign_id=c.id) }}">{{ c.name }}</a> ({{ c.status }})</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="sub">Not in any campaign yet.</p>
+  {% endif %}
+  {% if all_campaigns %}
+  <form method="post" action="{{ url_for('link_campaign', ioc_id=ioc.id) }}" class="row">
+    <select name="campaign_id">
+      {% for c in all_campaigns %}
+      <option value="{{ c.id }}">{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Add to campaign</button>
+  </form>
+  {% endif %}
+</section>
+
+{% if matches %}
+<section class="card">
+  <h2>Matches for this IOC</h2>
+  <table>
+    <tr><th>Matched text</th><th>Matched on</th><th>Severity</th></tr>
+    {% for m in matches %}
+    <tr><td>{{ m.matched_text }}</td><td>{{ m.matched_on }}</td><td>{{ m.severity }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+
+<p><a href="{{ url_for('ioc_list') }}">← Back to IOCs</a></p>
+
+{% endblock %}

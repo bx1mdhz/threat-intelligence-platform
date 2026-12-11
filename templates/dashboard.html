@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Threat Intelligence Platform{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>Dashboard — {{ today }}</h2>
+  <p>
+    <strong>Total IOCs:</strong> {{ stats.total_iocs }} &nbsp;·&nbsp;
+    <strong>Campaigns:</strong> {{ stats.campaigns }} &nbsp;·&nbsp;
+    <strong>Feeds imported:</strong> {{ stats.feeds }} &nbsp;·&nbsp;
+    <strong>Own assets:</strong> {{ stats.assets }} &nbsp;·&nbsp;
+    <strong>Matches found:</strong> {{ stats.total_matches }}
+  </p>
+  {% if stats.total_iocs == 0 %}
+  <form action="{{ url_for('load_demo') }}" method="post">
+    <p>No data yet. Load the demo company (Atlas IT Services, Agadir) to explore:</p>
+    <button type="submit">Load demo data</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>IOCs by severity</h2>
+  {% set max_sev = stats.by_severity.values() | list | max if stats.by_severity else 1 %}
+  {% for sev in ["critical", "high", "medium", "low"] %}
+  {% set n = stats.by_severity.get(sev, 0) %}
+  <div class="bar-row">
+    <span class="bar-label">{{ sev | capitalize }}</span>
+    <div class="bar-track"><div class="bar-fill {{ sev }}" style="width: {{ (n * 100 / (max_sev or 1)) | int }}%"></div></div>
+    <span class="bar-value">{{ n }}</span>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>IOCs by type</h2>
+  {% set max_type = stats.by_type.values() | list | max if stats.by_type else 1 %}
+  {% for t, n in stats.by_type.items() | sort %}
+  <div class="bar-row">
+    <span class="bar-label">{{ t }}</span>
+    <div class="bar-track"><div class="bar-fill" style="width: {{ (n * 100 / (max_type or 1)) | int }}%"></div></div>
+    <span class="bar-value">{{ n }}</span>
+  </div>
+  {% endfor %}
+  <p class="sub">By status:
+    {% for s, n in stats.by_status.items() | sort %}
+    <strong>{{ s }}</strong>: {{ n }}{% if not loop.last %} &nbsp;·&nbsp; {% endif %}
+    {% endfor %}
+  </p>
+</section>
+
+{% if stats.top_tags %}
+<section class="card">
+  <h2>Top tags</h2>
+  <p>
+    {% for tag, n in stats.top_tags %}
+    <span class="tag">{{ tag }} ({{ n }})</span>
+    {% endfor %}
+  </p>
+</section>
+{% endif %}
+
+{% if stats.match_by_severity and stats.total_matches > 0 %}
+<section class="card">
+  <h2>Matches by severity</h2>
+  <p>
+    {% for sev in ["critical", "high", "medium", "low"] %}
+    <strong>{{ sev }}</strong>: {{ stats.match_by_severity.get(sev, 0) }}{% if not loop.last %} &nbsp;·&nbsp; {% endif %}
+    {% endfor %}
+  </p>
+</section>
+{% endif %}
+
+{% if stats.recent_matches %}
+<section class="card">
+  <h2>Recent matches</h2>
+  <table>
+    <tr><th>IOC</th><th>Type</th><th>Severity</th><th>Matched text</th><th>Matched on</th></tr>
+    {% for m in stats.recent_matches %}
+    <tr>
+      <td>{{ m.ioc_value }}</td><td>{{ m.ioc_type }}</td>
+      <td>{{ m.severity }}</td><td>{{ m.matched_text }}</td><td>{{ m.matched_on }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+
+{% if stats.recent_iocs %}
+<section class="card">
+  <h2>Recent IOCs</h2>
+  <table>
+    <tr><th>ID</th><th>Value</th><th>Type</th><th>Severity</th><th>Status</th><th>Last seen</th></tr>
+    {% for i in stats.recent_iocs %}
+    <tr>
+      <td><a href="{{ url_for('ioc_detail', ioc_id=i.id) }}">#{{ i.id }}</a></td>
+      <td>{{ i.value }}</td><td>{{ i.type }}</td><td>{{ i.severity }}</td>
+      <td>{{ i.status }}</td><td>{{ i.last_seen }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p><a href="{{ url_for('ioc_list') }}">See all IOCs →</a></p>
+</section>
+{% endif %}
+
+{% endblock %}

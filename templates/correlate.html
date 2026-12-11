@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Correlate — Threat Intelligence Platform{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>Correlate — check your own logs and assets</h2>
+  <p>Paste log lines from <strong>your own systems</strong> (or run against
+  your own asset list) and see which stored IOCs appear in them. Nothing
+  is sent anywhere — the check runs locally, against the local database.</p>
+  <form method="post" action="{{ url_for('correlate_page') }}">
+    <input type="hidden" name="mode" value="log">
+    <label>Paste log lines (your own logs only)
+      <textarea name="log_text" placeholder="Dec 10 09:14:02 web-01 sshd[4412]: Failed password for root from 203.0.113.45 port 51234 ssh2"></textarea>
+    </label>
+    <button type="submit">Correlate pasted log</button>
+  </form>
+  <form method="post" action="{{ url_for('correlate_page') }}">
+    <input type="hidden" name="mode" value="assets">
+    <button type="submit">Correlate against my asset list</button>
+  </form>
+</section>
+
+{% if results is not none %}
+<section class="card">
+  <h2>Results — {{ source_label }}</h2>
+  <p>
+    <strong>{{ summary.total }} match(es)</strong>:
+    {% for sev in ["critical", "high", "medium", "low"] %}
+    <strong>{{ sev }}</strong>: {{ summary.get(sev, 0) }}{% if not loop.last %} · {% endif %}
+    {% endfor %}
+  </p>
+  {% if results %}
+  <table>
+    <tr><th>IOC</th><th>Type</th><th>Severity</th><th>Matched text</th></tr>
+    {% for m in results %}
+    <tr>
+      <td><a href="{{ url_for('ioc_detail', ioc_id=m.ioc_id) }}">{{ m.value }}</a></td>
+      <td>{{ m.type }}</td><td>{{ m.severity }}</td><td>{{ m.matched_text }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="pass">No matches — none of your active IOCs appear in this input. 🎉</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>My assets ({{ assets | length }})</h2>
+  <table>
+    <tr><th>Value</th><th>Kind</th><th>Label</th><th></th></tr>
+    {% for a in assets %}
+    <tr>
+      <td>{{ a.value }}</td><td>{{ a.kind }}</td><td>{{ a.label or "-" }}</td>
+      <td>
+        <form method="post" action="{{ url_for('delete_asset_route', asset_id=a.id) }}">
+          <button type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No assets yet. Add your own servers, domains and IPs below.</td></tr>
+    {% endfor %}
+  </table>
+  <form method="post" action="{{ url_for('add_asset_route') }}" class="row">
+    <input type="text" name="value" placeholder="203.0.113.10 or example.com" required style="flex: 2;">
+    <select name="kind">
+      {% for k in ["ip", "domain", "hostname", "url"] %}
+      <option value="{{ k }}">{{ k }}</option>
+      {% endfor %}
+    </select>
+    <input type="text" name="label" placeholder="label (e.g. web server)">
+    <button type="submit">Add asset</button>
+  </form>
+</section>
+
+{% if recent %}
+<section class="card">
+  <h2>Recent matches (stored)</h2>
+  <table>
+    <tr><th>IOC</th><th>Type</th><th>Severity</th><th>Matched text</th><th>Matched on</th></tr>
+    {% for m in recent %}
+    <tr>
+      <td>{{ m.ioc_value }}</td><td>{{ m.ioc_type }}</td>
+      <td>{{ m.severity }}</td><td>{{ m.matched_text }}</td><td>{{ m.matched_on }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Reports — Threat Intelligence Platform{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>Reports</h2>
+  <p>
+    <strong>Total IOCs:</strong> {{ stats.total_iocs }} &nbsp;·&nbsp;
+    <strong>Campaigns:</strong> {{ stats.campaigns }} &nbsp;·&nbsp;
+    <strong>Matches:</strong> {{ stats.total_matches }}
+  </p>
+  <p>
+    <a class="btn" href="{{ url_for('reports_page', format='md') }}">Download Markdown report</a>
+    <a class="btn" href="{{ url_for('reports_page', format='csv') }}">Download IOCs (CSV)</a>
+    <a class="btn" href="{{ url_for('reports_page', format='matches-csv') }}">Download matches (CSV)</a>
+  </p>
+  <p class="sub">The Markdown report has counts by severity / type / status,
+  top tags, the full IOC table, campaigns and all recorded matches.
+  All data is demo data, labelled DEMO.</p>
+</section>
+
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Campaign {{ campaign.name }} — Threat Intelligence Platform{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>{{ campaign.name }}</h2>
+  <p><strong>Sector:</strong> {{ campaign.sector or "-" }} &nbsp;·&nbsp;
+     <strong>Status:</strong> {{ campaign.status }} &nbsp;·&nbsp;
+     <strong>IOCs:</strong> {{ summary.total }}</p>
+  <p>{{ campaign.description or "" }}</p>
+  <p class="sub">Severity split:
+    {% for sev in ["critical", "high", "medium", "low"] %}
+    <strong>{{ sev }}</strong>: {{ summary.by_severity.get(sev, 0) }}{% if not loop.last %} · {% endif %}
+    {% endfor %}
+  </p>
+  <p class="sub">Types:
+    {% for t, n in summary.by_type.items() | sort %}
+    <strong>{{ t }}</strong>: {{ n }}{% if not loop.last %} · {% endif %}
+    {% endfor %}
+  </p>
+  {% if summary.top_tags %}
+  <p class="sub">Top tags:
+    {% for tag, n in summary.top_tags %}
+    <span class="tag">{{ tag }} ({{ n }})</span>
+    {% endfor %}
+  </p>
+  {% endif %}
+  <form method="post" action="{{ url_for('campaign_status', campaign_id=campaign.id) }}" class="row">
+    <select name="status">
+      {% for s in ["active", "monitoring", "closed"] %}
+      <option value="{{ s }}" {% if campaign.status == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Change status</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>IOCs in this campaign</h2>
+  <table>
+    <tr><th>ID</th><th>Value</th><th>Type</th><th>Severity</th><th>Status</th><th></th></tr>
+    {% for i in members %}
+    <tr>
+      <td><a href="{{ url_for('ioc_detail', ioc_id=i.id) }}">#{{ i.id }}</a></td>
+      <td>{{ i.value }}</td><td>{{ i.type }}</td><td>{{ i.severity }}</td>
+      <td>{{ i.status }}</td>
+      <td>
+        <form method="post" action="{{ url_for('campaign_remove_ioc', campaign_id=campaign.id) }}">
+          <input type="hidden" name="ioc_id" value="{{ i.id }}">
+          <button type="submit">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No IOCs in this campaign yet.</td></tr>
+    {% endfor %}
+  </table>
+  <form method="post" action="{{ url_for('campaign_add_ioc', campaign_id=campaign.id) }}" class="row">
+    <select name="ioc_id">
+      {% for i in all_iocs %}
+      <option value="{{ i.id }}">{{ i.value }} ({{ i.type }}, {{ i.severity }})</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Add IOC to campaign</button>
+  </form>
+</section>
+
+<p><a href="{{ url_for('campaign_list') }}">← Back to campaigns</a></p>
+
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}IOCs — Threat Intelligence Platform{% endblock %}
+{% block content %}
+
+<section class="card">
+  <h2>IOC library ({{ iocs | length }})</h2>
+  <form method="get" action="{{ url_for('ioc_list') }}" class="row">
+    <select name="type">
+      <option value="">All types</option>
+      {% for t in ["ip", "domain", "url", "hash", "email"] %}
+      <option value="{{ t }}" {% if type_ == t %}selected{% endif %}>{{ t }}</option>
+      {% endfor %}
+    </select>
+    <select name="severity">
+      <option value="">All severities</option>
+      {% for s in ["critical", "high", "medium", "low"] %}
+      <option value="{{ s }}" {% if severity == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for s in ["active", "expired", "false-positive"] %}
+      <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <input type="text" name="tag" placeholder="tag filter" value="{{ tag }}" style="width: 140px;">
+    <button type="submit">Filter</button>
+  </form>
+  <table>
+    <tr><th>ID</th><th>Value</th><th>Type</th><th>Severity</th><th>Status</th><th>Source</th><th>Last seen</th><th>Tags</th></tr>
+    {% for i in iocs %}
+    <tr>
+      <td><a href="{{ url_for('ioc_detail', ioc_id=i.id) }}">#{{ i.id }}</a></td>
+      <td>{{ i.value }}</td><td>{{ i.type }}</td><td>{{ i.severity }}</td>
+      <td>{{ i.status }}</td><td>{{ i.source or "-" }}</td>
+      <td>{{ i.last_seen }}</td><td>{{ i.tags or "-" }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8">No IOCs yet. Load the demo data or add one below.</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section class="card">
+  <h2>Add an IOC</h2>
+  <form method="post" action="{{ url_for('add_ioc_route') }}">
+    <label>Value <input type="text" name="value" required></label>
+    <label>Type
+      <select name="type">
+        {% for t in ["ip", "domain", "url", "hash", "email"] %}
+        <option value="{{ t }}">{{ t }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Severity
+      <select name="severity">
+        {% for s in ["critical", "high", "medium", "low"] %}
+        <option value="{{ s }}" {% if s == "medium" %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Source <input type="text" name="source" placeholder="manual"></label>
+    <label>Tags (comma-separated) <input type="text" name="tags" placeholder="phishing, invoice-fraud"></label>
+    <label>Description <input type="text" name="description"></label>
+    <button type="submit">Add IOC</button>
+  </form>
+</section>
+
+{% endblock %}

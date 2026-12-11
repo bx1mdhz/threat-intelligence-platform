@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Threat Intelligence Platform{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <nav class="row">
+    <a class="btn" href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a class="btn" href="{{ url_for('ioc_list') }}">IOCs</a>
+    <a class="btn" href="{{ url_for('feed_list') }}">Feeds</a>
+    <a class="btn" href="{{ url_for('campaign_list') }}">Campaigns</a>
+    <a class="btn" href="{{ url_for('correlate_page') }}">Correlate</a>
+    <a class="btn" href="{{ url_for('reports_page') }}">Reports</a>
+  </nav>
+  <h1>🛡️ Threat Intelligence Platform <small>v1</small></h1>
+  <p class="warning"><strong>Defensive use only.</strong> Only correlate IOCs
+  against assets and logs <strong>you own</strong> or have written permission
+  to monitor. All data here is <strong>invented demo data (DEMO)</strong> —
+  no live threat feeds, no real IOC lookups.</p>
+
+  {% block content %}{% endblock %}
+
+  <footer class="signature"><img src="{{ url_for('static', filename='signature.svg') }}" alt="Signature — KADIM Mohamed"><p>BY: KADIM Mohamed</p></footer>
+</main>
+</body>
+</html>
